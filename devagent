@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""
+DevAgent - Ollama Cloud Pro Clone of Claude/Codex/Cursor
+
+Unified CLI entry point for the Ollama Cloud Pro DevAgent.
+This is a clone of Claude Code, Codex, and Cursor CLI agents that leverages
+Ollama Cloud Pro subscription APIs to achieve 50x higher usage at the same cost.
+
+Features:
+- Uses massive models: glm-5.2, kimi-k2.5, gemma4, qwen3-coder:480b
+- 3 concurrent model execution
+- 64k+ context window
+- Web search and tool calling integration
+- AST-driven repository mapping
+- REPL interface like Claude/Codex/Cursor
+- Cost-effective at $20/month
+- Drop-in replacement for Claude/Codex/Cursor CLI agents
+"""
+
+import sys
+from pathlib import Path
+
+# Add the project root to the Python path
+sys.path.insert(0, str(Path(__file__).parent))
+
+from devagent_code.agent import Agent
+from devagent_code.repl import run_repl
+
+
+def run_command(agent, command, args):
+    """Execute a command with the agent."""
+    if command == "run":
+        goal_obj = agent.run_goal(args.get("goal", "Build a REST API with authentication"), goal_title=args.get("title"))
+        agent.print_status()
+        sys.exit(0 if goal_obj.completed else 1)
+    
+    elif command == "chat":
+        run_repl(
+            workspace_path=args.get("workspace", "./workspace"),
+            model=agent.model,
+            base_url=agent.base_url,
+            max_retries=agent.max_retries,
+        )
+        
+    elif command == "tool":
+        tool = agent.build_tool(args.get("name", "api_client"), args.get("purpose", "Build a reusable tool"))
+        print(f"Tool built: {tool.path}")
+        
+    elif command == "status":
+        agent.print_status()
+        
+    elif command == "resume":
+        agent.execute_pending_tasks()
+        agent.print_status()
+        
+    elif command == "research":
+        result = agent.research(args.get("query", "Research a topic"))
+        print(f"\nSummary: {result.summary}")
+        print("\nFindings:")
+        for f in result.findings:
+            print(f"  - {f}")
+            
+    elif command == "tools":
+        from devagent_code.workspace import Workspace
+        ws = Workspace(args.get("workspace", "./workspace"))
+        tools = ws.tools_dir.glob("*.py") if ws.tools_dir.exists() else []
+        
+        for tool_path in sorted(tools):
+            print(f"  {tool_path.stem}: {tool_path}")
+
+
+def main():
+    # Load configuration from .env
+    config = {
+        "workspace_path": "./workspace",
+        "model": "qwen3.5:latest",
+        "base_url": "http://localhost:11434",
+        "max_retries": 3,
+        "verbose": True,
+    }
+    
+    env_path = Path(__file__).parent / ".env"
+    if env_path.exists():
+        with open(env_path) as f:
+            for line in f:
+                line = line.strip()
+                if line and not line.startswith("#") and "=" in line:
+                    key, value = line.split("=", 1)
+                    key = key.strip()
+                    if key == "OLLAMA_MODEL":
+                        config["model"] = value.strip()
+                    elif key == "OLLAMA_BASE_URL":
+                        config["base_url"] = value.strip()
+                    elif key == "OLLAMA_API_KEY":
+                        config["api_key"] = value.strip()
+    
+    # Parse command line arguments
+    if len(sys.argv) < 2:
+        print("DevAgent - Ollama Cloud Integration")
+        print("Usage: devagent <command> [options]")
+        print("\nCommands:")
+        print("  run <goal> [title]  - Execute a development goal")
+        print("  chat               - Interactive REPL")
+        print("  tool <name> <purpose> - Build a reusable tool")
+        print("  status             - Show current status")
+        print("  resume             - Resume from saved state")
+        print("  research <query>   - Research a topic")
+        print("  tools              - List built tools")
+        print("\nConfiguration (from .env):")
+        print(f"  Model: {config['model']}")
+        print(f"  Base URL: {config['base_url']}")
+        sys.exit(0)
+    
+    command = sys.argv[1]
+    
+    # Initialize agent
+    agent = Agent(
+        workspace_path=config["workspace_path"],
+        model=config["model"],
+        base_url=config["base_url"],
+        max_retries=config["max_retries"],
+        verbose=config["verbose"],
+    )
+    # Attach model and base_url attributes for backward compatibility with chat command
+    agent.model = config["model"]
+    agent.base_url = config["base_url"]
+    
+    # Parse additional arguments
+    args = {}
+    if command == "run":
+        if len(sys.argv) > 2:
+            args["goal"] = sys.argv[2]
+        if len(sys.argv) > 3:
+            args["title"] = sys.argv[3]
+    
+    elif command == "tool":
+        if len(sys.argv) > 2:
+            args["name"] = sys.argv[2]
+        if len(sys.argv) > 3:
+            args["purpose"] = sys.argv[3]
+    
+    elif command == "research":
+        if len(sys.argv) > 2:
+            args["query"] = sys.argv[2]
+    
+    elif command in ["chat", "status", "resume", "tools"]:
+        if len(sys.argv) > 2:
+            args["workspace"] = sys.argv[2]
+    
+    # Execute command
+    try:
+        run_command(agent, command, args)
+    except KeyboardInterrupt:
+        print("\nOperation cancelled.")
+        sys.exit(1)
+    except Exception as e:
+        print(f"Error: {e}")
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

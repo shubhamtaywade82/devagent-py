@@ -5,9 +5,9 @@ Uses local ollama via native API. Falls back to CLI if needed.
 
 from __future__ import annotations
 
-import json
+import os
 import subprocess
-import urllib.error
+import json
 import urllib.request
 from typing import Any, Dict, List, Optional
 

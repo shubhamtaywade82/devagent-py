@@ -20,8 +20,8 @@ from typing import Any, Dict, List, Optional
 # Add the project root to the path
 sys.path.insert(0, str(Path(__file__).parent))
 
-from devagent.agent import Agent
-from devagent.llm import LLMClient
+from devagent_code.agent import Agent
+from devagent_code.llm import LLMClient
 
 
 def load_config():
@@ -165,14 +165,14 @@ def main():
                 print(f"  - {f}")
 
         elif args.command == "tools":
-            from devagent.workspace import Workspace
+            from devagent_code.workspace import Workspace
             ws = Workspace(args.workspace)
             tools = ws.tools_dir.glob("*.py") if ws.tools_dir.exists() else []
             for tool_path in sorted(tools):
                 print(f"  {tool_path.stem}: {tool_path}")
 
         elif args.command == "chat":
-            from devagent.repl import run_repl
+            from devagent_code.repl import run_repl
             run_repl(
                 workspace_path=args.workspace,
                 model=args.model,
