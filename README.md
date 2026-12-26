@@ -4,7 +4,7 @@
 
 This project provides a **universal Ollama Cloud Pro DevAgent** that enables clones of Claude/Codex/Cursor CLI agents to leverage the powerful subscription APIs of Ollama Cloud Pro. The system is designed to:
 
-- Use massive high-parameter models optimized for coding (glm5.2, kimi 2.7, gemma4, etc.)
+- Use massive high-parameter models optimized for coding (glm-5.4, kimi-k3.1-pro, gemma4, etc.)
 - Provide 50x higher usage than traditional subscriptions
 - Support concurrent execution of multiple models
 - Enable web search, tool calling, and advanced reasoning
@@ -19,7 +19,7 @@ This project provides a **universal Ollama Cloud Pro DevAgent** that enables clo
 - Concurrent execution of up to 3 models simultaneously
 
 ### Technical Superiority
-- **Massive models**: glm5.2, kimi 2.7, gemma4, qwen3-coder:480b
+- **Massive models**: glm-5.4, kimi-k3.1-pro, gemma4, qwen3-coder:480b
 - **Auto-configured context**: 64k+ tokens by default
 - **Native integrations**: Web search, tool calling, private model sharing
 - **Hybrid architecture**: Cloud execution with local fallback
@@ -76,7 +76,7 @@ ollama-agent run "Create a REST API client for the Pokemon TCG API"
 |----------|---------|-------------|
 | `OLLAMA_API_KEY` | `""` | Your Ollama Cloud Pro subscription API key |
 | `OLLAMA_BASE_URL` | `"https://api.ollama.com"` | Ollama Cloud Pro API endpoint |
-| `OLLAMA_MODEL` | `"glm-5.2:latest"` | Default model to use |
+| `OLLAMA_MODEL` | `"glm-5.4"` | Default model to use |
 | `WORKSPACE_PATH` | `".\workspace"` | Default workspace directory |
 | `VERBOSE` | `"true"` | Enable verbose output |
 | `MAX_RETRIES` | `"3"` | Maximum retries for failed tasks |
