@@ -3,7 +3,7 @@
 Unified Ollama Cloud Pro DevAgent CLI - Clone of Claude/Codex/Cursor agents
 
 This agent leverages the Ollama Cloud Pro subscription APIs to access
-massive models like glm5.2, kimi 2.7, gemma4, and others with support
+massive models like glm-5.4, kimi-k3.1-pro, gemma4, and others with support
 for concurrent execution, web search, tool calling, and advanced
 reasoning capabilities.
 """
@@ -30,7 +30,7 @@ def load_config():
         "ollama_api_key": os.getenv("OLLAMA_API_KEY", ""),
         "ollama_base_url": os.getenv("OLLAMA_BASE_URL", "https://api.ollama.com"),
         "workspace_path": os.getenv("WORKSPACE_PATH", "./workspace"),
-        "model": os.getenv("OLLAMA_MODEL", "glm-5.2:latest"),
+        "model": os.getenv("OLLAMA_MODEL", "glm-5.4"),
         "verbose": os.getenv("VERBOSE", "true").lower() == "true",
         "max_retries": int(os.getenv("MAX_RETRIES", "3")),
     }

@@ -7,7 +7,7 @@ This is a clone of Claude Code, Codex, and Cursor CLI agents that leverages
 Ollama Cloud Pro subscription APIs to achieve 50x higher usage at the same cost.
 
 Features:
-- Uses massive models: glm-5.2, kimi-k2.5, gemma4, qwen3-coder:480b
+- Uses massive models: glm-5.4, kimi-k3.1-pro, gemma4, qwen3-coder:480b
 - 3 concurrent model execution
 - 64k+ context window
 - Web search and tool calling integration

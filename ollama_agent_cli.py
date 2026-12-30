@@ -15,7 +15,7 @@ Usage:
 
 Features:
 - 50x higher usage than traditional Claude/Codex/Cursor subscriptions
-- Massive models: glm5.2, kimi 2.7, gemma4, qwen3-coder:480b
+- Massive models: glm-5.4, kimi-k3.1-pro, gemma4, qwen3-coder:480b
 - 3 concurrent model execution
 - 64k+ context window
 - Web search and tool calling integration
